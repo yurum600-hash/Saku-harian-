@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SakuHarian — Kasir, QRIS &amp; Struk</title>
+  <style>
+    :root {
+      --bg: #F4F1EA;
+      --surface: #FFFFFF;
+      --ink: #1C1917;
+      --muted: #65605A;
+      --line: #1C1917;
+      --line-soft: #DCD7CC;
+      --accent: #D94E28;
+      --ok: #2B593F;
+      --ok-bg: #E7F0EA;
+      --warn: #9A4A10;
+      --warn-bg: #FBEFE6;
+      --radius: 8px;
+      --shadow: 3px 3px 0px #1C1917;
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header.top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .row > .grow { flex: 1 1 160px; }
+
+    button {
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button.ok {
+      background: var(--ok);
+      color: #FFFFFF;
+    }
+
+    button:active { transform: translate(1px, 1px); }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .cart-list {
+      border-top: 1.5px dashed var(--line-soft);
+      margin-top: 12px;
+      padding-top: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 14px;
+    }
+
+    .total-box {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 0;
+    }
+
+    .receipt {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: #FAF8F3;
+      border: 1.5px dashed var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      white-space: pre-wrap;
+    }
+
+    .qris-box {
+      border: 1.5px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 10px;
+      background: #FAF8F3;
+      margin: 10px 0;
+    }
+
+    .qris-box img {
+      display: block;
+      max-width: 220px;
+      width: 100%;
+      margin: 6px auto;
+      border-radius: 6px;
+      border: 1px solid var(--line-soft);
+    }
+
+    .status {
+      font-size: 12px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .status.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .history-item {
+      border: 1.5px solid var(--line-soft);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .hidden { display: none; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <h1>SakuHarian</h1>
+        <p>Kasir katalog harga, QRIS, struk &amp; kirim bukti ke owner</p>
+      </div>
+      <nav class="tabs" aria-label="Navigasi">
+        <button type="button" class="tab-btn active" data-tab="kasir">Kasir &amp; Bayar</button>
+        <button type="button" class="tab-btn" data-tab="riwayat">Riwayat</button>
+        <button type="button" class="tab-btn" data-tab="pengaturan">Katalog &amp; Owner</button>
+      </nav>
+    </header>
+
+    <main id="tab-kasir" class="grid">
+      <div>
+        <section class="card">
+          <h2>1. Pilih / Tambah Item (Harga Otomatis)</h2>
+          <div class="presets" id="presetChips"></div>
+
+          <div class="row">
+            <div class="grow">
+              <label for="itemName">Nama Item</label>
+              <input id="itemName" list="catalogDatalist" placeholder="Ketik nama item..." />
+              <datalist id="catalogDatalist"></datalist>
+            </div>
+            <div style="width: 130px;">
+              <label for="itemPrice">Harga (Rp)</label>
+              <input id="itemPrice" type="number" min="0" step="500" placeholder="5000" />
+            </div>
+            <div style="width: 84px;">
+              <label for="itemQty">Qty</label>
+              <input id="itemQty" type="number" min="1" value="1" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 10px;">
+            <button type="button" class="primary" id="addItemBtn">+ Masuk Keranjang</button>
+            <button type="button" id="saveCatalogBtn">Simpan Harga ke Katalog</button>
+          </div>
+
+          <div class="cart-list" id="cartList"></div>
+          <div class="total-box">
+            <span>Total</span>
+            <span id="cartTotal">Rp0</span>
+          </div>
+
+          <div class="row">
+            <button type="button" class="ok" id="checkoutBtn">Simpan Transaksi</button>
+            <button type="button" id="clearCartBtn">Kosongkan</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>2. QRIS &amp; Bukti Pembayaran</h2>
+          <div class="qris-box">
+            <div class="row" style="justify-content: space-between;">
+              <strong>QRIS Pembayaran</strong>
+              <span class="muted" id="qrisCaption">Scan untuk bayar</span>
+            </div>
+            <img id="qrisPreview" src="qris.png" alt="QRIS Pembayaran" />
+            <label for="qrisFileInput" style="margin-top: 6px;">Ganti QRIS (tersimpan di HP ini)</label>
+            <input id="qrisFileInput" type="file" accept="image/*" />
+          </div>
+
+          <label for="proofInput">Upload / Foto Bukti Pembayaran</label>
+          <input id="proofInput" type="file" accept="image/*" capture="environment" />
+          <div id="proofPreviewWrap" class="hidden" style="margin-top: 8px;">
+            <img id="proofPreview" alt="Preview Bukti Pembayaran" style="max-width: 220px; border-radius: 6px; border: 1.5px solid var(--line);" />
+          </div>
+
+          <div class="row" style="margin-top: 12px;">
+            <button type="button" class="primary grow" id="sendOwnerBtn">Kirim Struk + Bukti ke Owner</button>
+            <button type="button" id="copyReceiptBtn">Salin Struk</button>
+          </div>
+          <div id="statusBox" class="status hidden"></div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card">
+          <h2>Preview Struk</h2>
+          <div id="receiptBox" class="receipt"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section id="tab-riwayat" class="card hidden">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <h2 style="margin: 0;">Riwayat Transaksi</h2>
+        <div class="row">
+          <button type="button" id="exportCsvBtn">Export CSV</button>
+          <button type="button" id="clearHistoryBtn">Hapus Riwayat</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <section id="tab-pengaturan" class="card hidden">
+      <h2>Pengaturan Owner &amp; Katalog</h2>
+      <div class="row">
+        <div class="grow">
+          <label for="ownerNameInput">Nama Owner / Toko</label>
+          <input id="ownerNameInput" placeholder="Contoh: Kai Store" />
+        </div>
+        <div class="grow">
+          <label for="ownerWaInput">Nomor WhatsApp Owner (format 62...)</label>
+          <input id="ownerWaInput" placeholder="6281234567890" />
+        </div>
+      </div>
+      <div style="margin-top: 10px;">
+        <button type="button" class="ok" id="saveOwnerBtn">Simpan Pengaturan Owner</button>
+      </div>
+
+      <hr style="border: 0; border-top: 1.5px dashed var(--line-soft); margin: 16px 0;" />
+      <h3>Daftar Katalog Harga</h3>
+      <div id="catalogManager"></div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const KEYS = {
+        catalog: "sakuharian_catalog_v2",
+        history: "sakuharian_history_v2",
+        owner: "sakuharian_owner_v2",
+        qris: "sakuharian_qris_v2"
+      };
+      const mem = {};
+
+      const readStore = (k) => {
+        try { return localStorage.getItem(k); } catch (_) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }
+      };
+      const writeStore = (k, v) => {
+        try { localStorage.setItem(k, v); } catch (_) {}
+        mem[k] = v;
+      };
+
+      const defaultCatalog = {
+        "Paket Harian (Kai Store)": 5000,
+        "Kopi Susu": 15000,
+        "Nasi Ayam": 22000,
+        "Air Mineral": 4000
+      };
+
+      const loadJson = (key, fallback) => {
+        try {
+          const raw = readStore(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch (_) {
+          return fallback;
+        }
+      };
+
+      let catalog = { ...defaultCatalog, ...loadJson(KEYS.catalog, {}) };
+      let history = loadJson(KEYS.history, []);
+      let owner = { name: "Kai Store Owner", wa: "6281234567890", ...loadJson(KEYS.owner, {}) };
+      let cart = [];
+      let proofFile = null;
+
+      const fmtRp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+      const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+      const setStatus = (msg, isWarn = false) => {
+        const box = document.getElementById("statusBox");
+        box.textContent = msg;
+        box.className = isWarn ? "status warn" : "status";
+        box.classList.remove("hidden");
+      };
+
+      const saveAll = () => {
+        writeStore(KEYS.catalog, JSON.stringify(catalog));
+        writeStore(KEYS.history, JSON.stringify(history));
+        writeStore(KEYS.owner, JSON.stringify(owner));
+      };
+
+      const renderCatalogUI = () => {
+        const dl = document.getElementById("catalogDatalist");
+        const chips = document.getElementById("presetChips");
+        const mgr = document.getElementById("catalogManager");
+        const entries = Object.entries(catalog);
+
+        dl.innerHTML = entries.map(([k]) => `<option value="${esc(k)}"></option>`).join("");
+        chips.innerHTML = entries.map(([k, v]) =>
+          `<button type="button" class="chip" data-preset="${esc(k)}">${esc(k)} · ${fmtRp(v)}</button>`
+        ).join("");
+
+        mgr.innerHTML = entries.map(([k, v]) => `
+          <div class="cart-item">
+            <div><strong>${esc(k)}</strong> <span class="muted">${fmtRp(v)}</span></div>
+            <button type="button" data-del-item="${esc(k)}">Hapus</button>
+          </div>
+        `).join("") || '<p class="muted">Belum ada item di katalog.</p>';
+
+        chips.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const name = btn.getAttribute("data-preset");
+            document.getElementById("itemName").value = name;
+            document.getElementById("itemPrice").value = catalog[name] ?? 0;
+            document.getElementById("itemQty").value = 1;
+          });
+        });
+
+        mgr.querySelectorAll("[data-del-item]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const name = btn.getAttribute("data-del-item");
+            delete catalog[name];
+            saveAll();
+            renderCatalogUI();
+          });
+        });
+      };
+
+      const cartTotal = () => cart.reduce((sum, it) => sum + it.price * it.qty, 0);
+
+      const buildReceiptText = () => {
+        const lines = [
+          `=== ${owner.name || "SAKHARIAN"} ===`,
+          `Tanggal: ${new Date().toLocaleString("id-ID")}`,
+          "--------------------------------"
+        ];
+        if (!cart.length) {
+          lines.push("(Keranjang kosong)");
+        } else {
+          cart.forEach((it) => {
+            lines.push(`${it.qty}x ${it.name} @ ${fmtRp(it.price)} = ${fmtRp(it.qty * it.price)}`);
+          });
+        }
+        lines.push("--------------------------------");
+        lines.push(`TOTAL: ${fmtRp(cartTotal())}`);
+        lines.push(`Bukti: ${proofFile ? proofFile.name : "Belum dilampirkan"}`);
+        return lines.join("
+");
+      };
+
+      const renderCartAndReceipt = () => {
+        const list = document.getElementById("cartList");
+        if (!cart.length) {
+          list.innerHTML = '<p class="muted">Belum ada item di keranjang.</p>';
+        } else {
+          list.innerHTML = cart.map((it, idx) => `
+            <div class="cart-item">
+              <div>
+                <strong>${esc(it.name)}</strong>
+                <div class="muted">${it.qty} × ${fmtRp(it.price)} = ${fmtRp(it.qty * it.price)}</div>
+              </div>
+              <button type="button" data-remove="${idx}">✕</button>
+            </div>
+          `).join("");
+          list.querySelectorAll("[data-remove]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              cart.splice(Number(btn.getAttribute("data-remove")), 1);
+              renderCartAndReceipt();
+            });
+          });
+        }
+        document.getElementById("cartTotal").textContent = fmtRp(cartTotal());
+        document.getElementById("receiptBox").textContent = buildReceiptText();
+      };
+
+      const renderHistory = () => {
+        const box = document.getElementById("historyList");
+        if (!history.length) {
+          box.innerHTML = '<p class="muted">Belum ada transaksi tersimpan.</p>';
+          return;
+        }
+        box.innerHTML = history.map((h) => `
+          <div class="history-item">
+            <div class="row" style="justify-content: space-between;">
+              <strong>${fmtRp(h.total)}</strong>
+              <span class="muted">${esc(h.date)}</span>
+            </div>
+            <div class="muted">${esc(h.summary)}</div>
+          </div>
+        `).join("");
+      };
+
+      document.getElementById("itemName").addEventListener("input", (e) => {
+        const key = e.target.value.trim();
+        if (Object.prototype.hasOwnProperty.call(catalog, key)) {
+          document.getElementById("itemPrice").value = catalog[key];
+        }
+      });
+
+      document.getElementById("saveCatalogBtn").addEventListener("click", () => {
+        const name = document.getElementById("itemName").value.trim();
+        const price = Number(document.getElementById("itemPrice").value);
+        if (!name || !Number.isFinite(price) || price <= 0) {
+          setStatus("Isi nama item dan harga valid dulu.", true);
+          return;
+        }
+        catalog[name] = price;
+        saveAll();
+        renderCatalogUI();
+        setStatus(`Harga "${name}" disimpan ke katalog (${fmtRp(price)}).`);
+      });
+
+      document.getElementById("addItemBtn").addEventListener("click", () => {
+        const name = document.getElementById("itemName").value.trim();
+        const qty = Math.max(1, Number(document.getElementById("itemQty").value) || 1);
+        let price = Number(document.getElementById("itemPrice").value);
+        if (!name) {
+          setStatus("Masukkan nama item dulu.", true);
+          return;
+        }
+        if ((!Number.isFinite(price) || price <= 0) && Object.prototype.hasOwnProperty.call(catalog, name)) {
+          price = catalog[name];
+          document.getElementById("itemPrice").value = price;
+        }
+        if (!Number.isFinite(price) || price < 0) {
+          setStatus("Harga item belum diisi.", true);
+          return;
+        }
+        cart.push({ name, price, qty });
+        renderCartAndReceipt();
+      });
+
+      document.getElementById("clearCartBtn").addEventListener("click", () => {
+        cart = [];
+        renderCartAndReceipt();
+      });
+
+      document.getElementById("checkoutBtn").addEventListener("click", () => {
+        if (!cart.length) {
+          setStatus("Keranjang masih kosong.", true);
+          return;
+        }
+        const total = cartTotal();
+        history.unshift({
+          date: new Date().toLocaleString("id-ID"),
+          total,
+          summary: cart.map((i) => `${i.qty}x ${i.name}`).join(", ")
+        });
+        saveAll();
+        renderHistory();
+        setStatus(`Transaksi ${fmtRp(total)} tersimpan ke riwayat.`);
+      });
+
+      const qrisImg = document.getElementById("qrisPreview");
+      const savedQris = readStore(KEYS.qris);
+      if (savedQris) qrisImg.src = savedQris;
+      qrisImg.addEventListener("error", () => {
+        document.getElementById("qrisCaption").textContent = "Upload qris.png atau pilih gambar di bawah";
+      });
+
+      document.getElementById("qrisFileInput").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          writeStore(KEYS.qris, dataUrl);
+          qrisImg.src = dataUrl;
+          document.getElementById("qrisCaption").textContent = "QRIS tersimpan di HP ini";
+          setStatus("Gambar QRIS berhasil disimpan.");
+        };
+        reader.readAsDataURL(f);
+      });
+
+      document.getElementById("proofInput").addEventListener("change", (e) => {
+        proofFile = e.target.files?.[0] || null;
+        const wrap = document.getElementById("proofPreviewWrap");
+        const img = document.getElementById("proofPreview");
+        if (proofFile) {
+          img.src = URL.createObjectURL(proofFile);
+          wrap.classList.remove("hidden");
+        } else {
+          wrap.classList.add("hidden");
+        }
+        renderCartAndReceipt();
+      });
+
+      document.getElementById("copyReceiptBtn").addEventListener("click", async () => {
+        const text = buildReceiptText();
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Struk berhasil disalin.");
+        } catch (_) {
+          setStatus("Gagal menyalin otomatis; pilih teks di kotak preview struk.", true);
+        }
+      });
+
+      document.getElementById("sendOwnerBtn").addEventListener("click", async () => {
+        const text = buildReceiptText();
+        const cleanWa = String(owner.wa || "").replace(/\D/g, "");
+
+        if (proofFile && navigator.canShare && navigator.canShare({ files: [proofFile] })) {
+          try {
+            await navigator.share({
+              title: `Bukti Pembayaran - ${owner.name}`,
+              text,
+              files: [proofFile]
+            });
+            setStatus("Menu share terbuka — pilih WhatsApp owner.");
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+
+        if (!cleanWa) {
+          setStatus("Nomor WA owner belum diisi di tab Katalog & Owner.", true);
+          return;
+        }
+        const url = `https://wa.me/${cleanWa}?text=${encodeURIComponent(text)}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+        setStatus(
+          proofFile
+            ? "WhatsApp terbuka. Lampirkan foto bukti bayar secara manual dari galeri."
+            : "WhatsApp terbuka dengan teks struk.",
+          Boolean(proofFile)
+        );
+      });
+
+      document.getElementById("saveOwnerBtn").addEventListener("click", () => {
+        owner.name = document.getElementById("ownerNameInput").value.trim() || "Kai Store Owner";
+        owner.wa = document.getElementById("ownerWaInput").value.trim().replace(/\D/g, "");
+        saveAll();
+        renderCartAndReceipt();
+        setStatus("Pengaturan owner tersimpan.");
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        const rows = [["Tanggal", "Total", "Item"], ...history.map((h) => [h.date, h.total, h.summary])];
+        const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("
+");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sakuharian-riwayat.csv";
+        a.click();
+      });
+
+      document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+        history = [];
+        saveAll();
+        renderHistory();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.getElementById("tab-kasir").classList.toggle("hidden", target !== "kasir");
+          document.getElementById("tab-riwayat").classList.toggle("hidden", target !== "riwayat");
+          document.getElementById("tab-pengaturan").classList.toggle("hidden", target !== "pengaturan");
+        });
+      });
+
+      document.getElementById("ownerNameInput").value = owner.name || "";
+      document.getElementById("ownerWaInput").value = owner.wa || "";
+
+      renderCatalogUI();
+      renderCartAndReceipt();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
